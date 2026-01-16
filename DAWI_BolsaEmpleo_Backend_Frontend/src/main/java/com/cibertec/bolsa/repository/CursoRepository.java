@@ -1,0 +1,9 @@
+package com.cibertec.bolsa.repository;
+
+import com.cibertec.bolsa.entity.Curso;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface CursoRepository extends JpaRepository<Curso, Integer> {
+}

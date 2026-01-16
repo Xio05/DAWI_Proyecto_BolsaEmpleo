@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel Empresa | JobMatch</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        a.card-link-wrapper { text-decoration: none; color: inherit; transition: transform 0.2s; display: block; }
+        a.card-link-wrapper:hover { transform: translateY(-3px); }
+        .avatar-initials { width: 40px; height: 40px; background: #e9ecef; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #495057; }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    <div th:replace="~{fragments/layout :: sidebarEmpresa(activePage='dashboard')}"></div>
+
+    <main class="main-content">
+
+        <div class="glass-card p-4 mb-4">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-white p-3 rounded-circle shadow-sm">
+                    <i class="bi bi-building fs-2 text-success"></i>
+                </div>
+                <div>
+                    <h2 class="fw-bold mb-0" id="nombreEmpresaDisplay">Cargando empresa...</h2>
+                    <p class="text-muted mb-0" id="rubroEmpresaDisplay">Sector...</p>
+                </div>
+                <div class="ms-auto text-end">
+                    <a href="#" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-pencil"></i> Editar Datos
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <a href="#" class="card-link-wrapper">
+                    <div class="glass-card p-3 d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="text-muted small fw-bold text-uppercase">Ofertas Activas</span>
+                            <h3 class="fw-bold mb-0 mt-1" id="statOfertas">0</h3>
+                        </div>
+                        <div class="bg-primary bg-opacity-10 p-2 rounded-3 text-primary">
+                            <i class="bi bi-briefcase-fill fs-4"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-4">
+                <a href="#" class="card-link-wrapper">
+                    <div class="glass-card p-3 d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="text-muted small fw-bold text-uppercase">Postulantes</span>
+                            <h3 class="fw-bold mb-0 mt-1" id="statPostulantes">0</h3>
+                        </div>
+                        <div class="bg-warning bg-opacity-10 p-2 rounded-3 text-warning">
+                            <i class="bi bi-people-fill fs-4"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-4">
+                <a href="#" class="card-link-wrapper">
+                    <div class="glass-card p-3 d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="text-muted small fw-bold text-uppercase">Recomendados</span>
+                            <h3 class="fw-bold mb-0 mt-1" id="statRecomendados">0</h3>
+                        </div>
+                        <div class="bg-success bg-opacity-10 p-2 rounded-3 text-success">
+                            <i class="bi bi-stars fs-4"></i>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-lg-8">
+                <div class="glass-card p-4 h-100 ">
+                    <h5 class="fw-bold mb-3">Evolución de Postulaciones</h5>
+                    <div class="chart-wrapper-line">
+                    <canvas id="chartEvolucion"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="row g-4">
+                    <div class="col-12">
+                        <div class="glass-card p-4">
+                            <h6 class="fw-bold mb-3">Estado de Candidatos</h6>
+                            <div class="chart-wrapper-pie">
+                            <canvas id="chartEstados"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="glass-card p-4">
+
+                            <h6 class="fw-bold mb-3">Skills más Demandadas</h6>
+                            <div class="chart-wrapper-pie">
+                            <canvas id="chartSkills"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 align-items-stretch">
+
+            <div class="col-lg-8">
+                <div class="glass-card p-4 h-100 d-flex flex-column">
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <h5 class="fw-bold mb-0">Últimas Publicaciones</h5>
+                            <p class="text-muted small mb-0">Gestiona tus avisos recientes</p>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a th:href="@{/empresa/mis-ofertas}" class="btn btn-sm btn-light border-0 text-muted">
+                                <i class="bi bi-list"></i> Ver todas
+                            </a>
+                            <a th:href="@{/empresa/publicar}" class="btn btn-sm btn-primary-custom px-3">
+                                <i class="bi bi-plus-lg"></i> Nueva Oferta
+                            </a>
+                        </div>
+                    </div>
+
+                    <div id="containerUltimasOfertas" class="flex-grow-1">
+                        <div class="text-center py-5">
+                            <div class="spinner-border text-primary" role="status"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="glass-card p-4 h-100 d-flex flex-column">
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="fw-bold mb-0">Talento Top ⭐</h5>
+                    </div>
+
+                    <div id="containerRecomendados" class="flex-grow-1">
+                        <div class="text-center py-5">
+                            <div class="spinner-border text-success" role="status"></div>
+                        </div>
+                    </div>
+
+                    <div class="mt-auto pt-3 text-center border-top border-light">
+                        <a href="#" class="text-decoration-none small fw-bold text-success">Ver recomendados &rarr;</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script th:src="@{/js/global.js}"></script>
+<script th:src="@{/js/empresa/dashboard.js}"></script>
+
+
+</body>
+</html>

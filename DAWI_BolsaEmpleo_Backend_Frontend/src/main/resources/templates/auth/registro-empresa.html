@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Registro Empresa | JobMatch</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="d-flex align-items-center justify-content-center py-5">
+
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-md-10 col-lg-9">
+
+      <div class="glass-card p-5">
+        <div class="text-center mb-5">
+          <h2 class="fw-bold">Cuenta Empresarial 🏢</h2>
+          <p class="text-muted small">Complete los datos para unirse a la red</p>
+        </div>
+
+        <form id="registroEmpresaForm">
+          <div class="row g-5"> <div class="col-md-6 border-end border-light">
+
+            <div class="mb-3">
+              <label class="small fw-bold text-muted">Correo Corporativo</label>
+              <input type="email" id="email" class="form-control form-control-glass" placeholder="rrhh@empresa.com" required>
+            </div>
+
+            <div class="mb-3">
+              <label class="small fw-bold text-muted">Contraseña</label>
+              <input type="password" id="password" class="form-control form-control-glass" minlength="6" required>
+            </div>
+
+            <div class="mb-3">
+              <label class="small fw-bold text-muted">Confirmar Contraseña</label>
+              <input type="password" id="confirmPassword" class="form-control form-control-glass" required>
+              <div id="passError" class="text-danger small mt-1 d-none">Las contraseñas no coinciden</div>
+            </div>
+
+            <div class="mt-4 p-3 bg-white bg-opacity-50 rounded-3 small text-muted">
+              <i class="bi bi-info-circle me-1"></i>
+              Su cuenta será verificada mediante el RUC ingresado. Asegúrese de tener acceso al correo corporativo.
+            </div>
+          </div>
+
+            <div class="col-md-6">
+
+              <div class="mb-3">
+                <label class="small fw-bold text-muted">Razón Social (Nombre Legal)</label>
+                <input type="text" id="nomLegal" class="form-control form-control-glass" required>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="small fw-bold text-muted">RUC</label>
+                  <input type="text" id="ruc" class="form-control form-control-glass" maxlength="11" pattern="\d{11}" placeholder="20..." required>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="small fw-bold text-muted">Sector</label>
+                  <select id="sector" class="form-select form-control-glass">
+                    <option value="Tecnología">Tecnología</option>
+                    <option value="Finanzas">Finanzas</option>
+                    <option value="Salud">Salud</option>
+                    <option value="Comercio">Comercio</option>
+                    <option value="Educación">Educación</option>
+                    <option value="Otros">Otros</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="small fw-bold text-muted">Dirección Fiscal</label>
+                <input type="text" id="direccion" class="form-control form-control-glass">
+              </div>
+
+              <div class="mb-3">
+                <label class="small fw-bold text-muted">Página Web (Opcional)</label>
+                <input type="text" id="paginaWeb" class="form-control form-control-glass" placeholder="www.miempresa.com">
+              </div>
+
+              <div class="mb-3">
+                <label class="small fw-bold text-muted">Descripción Breve</label>
+                <textarea id="descripcion" class="form-control form-control-glass" rows="2" placeholder="¿A qué se dedica su empresa?"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="row mt-4">
+            <div class="col-12 text-center">
+              <button type="submit" class="btn btn-primary-custom px-5 py-3">
+                Registrar Empresa
+              </button>
+              <div id="alertBox" class="alert d-none small text-center mt-3 mx-auto" style="max-width: 500px;"></div>
+            </div>
+          </div>
+        </form>
+
+        <div class="text-center mt-3">
+          <p class="small text-muted">¿Ya tienen cuenta?
+            <a th:href="@{/auth/login-empresa}" class="text-gradient fw-bold text-decoration-none">Ingresar aquí</a>
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+
+<script th:src="@{/js/auth/registro-empresa.js}"></script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard | JobMatch</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    <input type="hidden" id="idUsuario" th:value="${usuarioSesion.idUsuario}">
+    <div th:replace="~{fragments/layout :: sidebar(activePage='dashboard')}"></div>
+
+    <main class="main-content">
+
+        <div class="d-flex justify-content-between align-items-center mb-5">
+            <div>
+                <h2 class="fw-bold mb-0">¡Hola, <span id="userNameDisplay">Candidato</span>!</h2>
+                <p class="text-muted small">Aquí tienes un resumen de tu actividad hoy.</p>
+            </div>
+            <button class="btn btn-light rounded-circle p-2 shadow-sm">
+                <i class="bi bi-bell"></i>
+            </button>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-lg-8">
+                <div class="glass-card p-4 d-flex align-items-center gap-4">
+                    <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="Perfil" class="avatar-profile">
+
+                    <div class="flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h4 class="mb-1 fw-bold" id="cardName">Cargando...</h4>
+                                <p class="text-muted mb-2 small">
+                                    <i class="bi bi-geo-alt-fill text-primary"></i> <span id="cardCity">...</span> |
+                                    <i class="bi bi-cash-stack text-success"></i> S/. <span id="cardSalary">0.00</span>
+                                </p>
+                            </div>
+                            <span class="badge bg-light text-primary border rounded-pill px-3">Perfil Público</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span id="textoPorcentaje" class="text-muted fw-bold">0%</span>
+                        </div>
+                        <div class="progress-glass mb-3">
+                            <div class="progress-bar-custom" id="barraProgreso" role="progressbar" style="width: 0%; transition: width 0.9s ease;"></div>
+                        </div>
+
+                        <a href="/candidato/perfil" class="btn btn-sm btn-primary-custom" style="width: auto; padding: 8px 20px;">
+                            Completar Perfil <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="row g-3 h-100">
+                    <div class="col-12">
+                        <div class="glass-card p-3 h-100 d-flex align-items-center justify-content-between">
+                            <div>
+                                <h5 id="contPostulaciones" class="fw-bold mb-0">0</h5>
+                                <span class="text-muted small">Postulaciones Activas</span>
+                            </div>
+                            <div class="bg-primary bg-opacity-10 p-3 rounded-circle text-primary">
+                                <i class="bi bi-send-fill"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="glass-card p-3 h-100 d-flex align-items-center justify-content-between">
+                            <div>
+                                <h5 id="contCompatibles" class="fw-bold mb-0">0</h5>
+                                <span class="text-muted small">Empleos compatibles</span>
+                            </div>
+                            <div class="bg-info bg-opacity-10 p-3 rounded-circle text-info">
+                                <i class="bi bi-eye-fill"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-8 ">
+                <div class="glass-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="fw-bold mb-0">Empleos compatibles contigo</h5>
+                        <a href="/candidato/buscar-ofertas" class="small text-gradient fw-bold text-decoration-none">Ver todos</a>
+                    </div>
+
+                    <div id="listaEmpleosTop" class="d-flex flex-column gap-3">
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="glass-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="fw-bold mb-0">Cursos para ti</h5>
+                        <a href="/candidato/capacitaciones" class="small text-gradient fw-bold text-decoration-none">Ver todos</a>
+                    </div>
+
+                    <div id="listaCursosTop" class="d-flex flex-column gap-3">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+</div>
+
+<script>
+    //Recuperar usuario guardado en el Login
+    const usuarioJSON = localStorage.getItem('usuario');
+
+    if (!usuarioJSON) {
+        // Si no hay usuario devolver al login
+        window.location.href = '/auth/login-candidato';
+    } else {
+        const usuario = JSON.parse(usuarioJSON);
+
+        document.getElementById('userNameDisplay').textContent = usuario.nombre;
+        document.getElementById('cardName').textContent = usuario.nombre + ' ' + (usuario.apellido || '');
+
+        document.getElementById('cardCity').textContent = usuario.ciudad || 'Sin ciudad';
+
+        document.getElementById('cardSalary').textContent = usuario.expectativaSalarial || '0.00';
+    }
+
+    //Botón Salir
+    document.getElementById('btnLogout').addEventListener('click', (e) => {
+        e.preventDefault();
+        localStorage.removeItem('usuario');
+        window.location.href = '/';
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/global.js}"></script>
+<script th:src="@{/js/candidato/dashboard.js}"></script>
+</body>
+</html>

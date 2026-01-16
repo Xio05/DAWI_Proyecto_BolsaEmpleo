@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Postulaciones | JobMatch</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="dashboard-container">
+    <div th:replace="~{fragments/layout :: sidebarEmpresa(activePage='postulaciones')}"></div>
+
+    <main class="main-content">
+        <input type="hidden" id="idEmpresa" th:if="${usuarioSesion != null}" th:value="${usuarioSesion.idUsuario}">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold mb-0">Postulaciones Recibidas</h2>
+                <p class="text-muted small">Gestiona los candidatos que se han postulado a tus ofertas</p>
+            </div>
+            <button class="btn btn-outline-primary" onclick="cargarPostulaciones()">
+                <i class="bi bi-arrow-clockwise me-1"></i>Actualizar
+            </button>
+        </div>
+
+        <div id="contenedorPostulaciones">
+            <div class="text-center py-5" id="cargando">
+                <div class="spinner-border text-primary" role="status"></div>
+                <p class="mt-2 text-muted">Cargando postulaciones...</p>
+            </div>
+        </div>
+
+        <div id="sinPostulaciones" class="text-center py-5 d-none">
+            <i class="bi bi-people text-muted" style="font-size: 4rem;"></i>
+            <h5 class="text-muted mt-3">No hay postulaciones</h5>
+            <p class="text-muted">Cuando los candidatos se postulen a tus ofertas, aparecerán aquí.</p>
+            <a href="/empresa/mis-ofertas" class="btn btn-primary">
+                <i class="bi bi-briefcase me-2"></i>Ver Mis Ofertas
+            </a>
+        </div>
+    </main>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        cargarPostulaciones();
+        
+        // Configurar botón de cerrar sesión
+        const btnLogout = document.getElementById('btnLogoutEmpresa');
+        if (btnLogout) {
+            btnLogout.addEventListener('click', (e) => {
+                e.preventDefault();
+                localStorage.removeItem('usuario');
+                window.location.href = '/';
+            });
+        }
+    });
+
+    async function cargarPostulaciones() {
+        const idEmpresa = document.getElementById('idEmpresa').value;
+        
+        if (!idEmpresa) {
+            console.error('No se encontró ID de empresa');
+            return;
+        }
+
+        try {
+            console.log('Cargando postulaciones para empresa:', idEmpresa);
+            const response = await fetch(`/api/v1/empresa/${idEmpresa}/postulaciones`);
+            console.log('Response status:', response.status);
+            if (!response.ok) throw new Error('Error al cargar postulaciones');
+            
+            const postulaciones = await response.json();
+            console.log('Postulaciones recibidas:', postulaciones);
+            mostrarPostulaciones(postulaciones);
+
+        } catch (error) {
+            console.error('Error:', error);
+            document.getElementById('cargando').classList.add('d-none');
+            document.getElementById('sinPostulaciones').classList.remove('d-none');
+        }
+    }
+
+    function mostrarPostulaciones(postulaciones) {
+        const contenedor = document.getElementById('contenedorPostulaciones');
+        const cargando = document.getElementById('cargando');
+        const sinPostulaciones = document.getElementById('sinPostulaciones');
+
+        cargando.classList.add('d-none');
+        console.log('Mostrando postulaciones:', postulaciones.length);
+
+        if (postulaciones.length === 0) {
+            console.log('No hay postulaciones, mostrando mensaje vacío');
+            sinPostulaciones.classList.remove('d-none');
+            return;
+        }
+
+        contenedor.innerHTML = `
+            <div class="glass-card p-4">
+                <h5 class="fw-bold mb-4">Todos los Postulantes (${postulaciones.length})</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Candidato</th>
+                                <th>Oferta</th>
+                                <th>Match</th>
+                                <th>Estado</th>
+                                <th>Fecha</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${postulaciones.map(postulacion => `
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-light rounded-circle p-2 me-3">
+                                                <i class="bi bi-person-fill text-secondary"></i>
+                                            </div>
+                                            <div>
+                                                <div class="fw-bold">${postulacion.candidato.nombre}</div>
+                                                <small class="text-muted">${postulacion.candidato.ciudad || 'No especificada'}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold">${postulacion.oferta.titulo}</div>
+                                        <small class="text-muted">${postulacion.oferta.ubicacion}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge ${postulacion.matchScore >= 80 ? 'bg-success' : postulacion.matchScore >= 50 ? 'bg-warning text-dark' : 'bg-secondary'}">
+                                            ${postulacion.matchScore || 0}%
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary">${postulacion.estado}</span>
+                                    </td>
+                                    <td>
+                                        <small>${new Date(postulacion.fechaPostulacion).toLocaleDateString('es-PE')}</small>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary me-1" title="Ver perfil">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-success" title="Contactar">
+                                            <i class="bi bi-envelope"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

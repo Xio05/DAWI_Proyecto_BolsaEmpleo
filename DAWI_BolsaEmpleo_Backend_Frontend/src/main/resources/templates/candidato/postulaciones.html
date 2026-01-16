@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Mis Postulaciones | JobMatch</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="dashboard-container">
+    <div th:replace="~{fragments/layout :: sidebar(activePage='postulaciones')}"></div>
+
+    <main class="main-content">
+        <input type="hidden" id="idUsuario" th:if="${usuarioSesion != null}" th:value="${usuarioSesion.idUsuario}">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold mb-0">Mis Postulaciones</h2>
+                <p class="text-muted small">Gestiona tus postulaciones a empleos y cursos inscritos</p>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <ul class="nav nav-tabs mb-4" id="myTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="empleos-tab" data-bs-toggle="tab" data-bs-target="#empleos" type="button">
+                    <i class="bi bi-briefcase me-2"></i>Empleos
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="cursos-tab" data-bs-toggle="tab" data-bs-target="#cursos" type="button">
+                    <i class="bi bi-mortarboard me-2"></i>Cursos Inscritos
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="myTabContent">
+            <!-- Tab Empleos -->
+            <div class="tab-pane fade show active" id="empleos" role="tabpanel">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0">Mis Postulaciones</h5>
+                    <button class="btn btn-sm btn-outline-primary" onclick="cargarPostulaciones()">
+                        <i class="bi bi-arrow-clockwise me-1"></i>Actualizar
+                    </button>
+                </div>
+                <div id="listaPostulaciones">
+                    <div class="text-center py-5" id="sinPostulaciones">
+                        <i class="bi bi-search text-muted" style="font-size: 4rem;"></i>
+                        <h5 class="text-muted mt-3">No tienes postulaciones a empleos</h5>
+                        <p class="text-muted">Cuando te postules a ofertas de trabajo, aparecerán aquí.</p>
+                        <a href="/candidato/buscar-ofertas" class="btn btn-primary-custom">
+                            <i class="bi bi-search me-2"></i>Buscar Empleos
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Cursos -->
+            <div class="tab-pane fade" id="cursos" role="tabpanel">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0">Mis Cursos Inscritos</h5>
+                    <button class="btn btn-sm btn-outline-primary" onclick="cargarCursosInscritos()">
+                        <i class="bi bi-arrow-clockwise me-1"></i>Actualizar
+                    </button>
+                </div>
+                <div id="listaCursos">
+                    <div class="text-center py-5" id="sinCursos">
+                        <i class="bi bi-mortarboard text-muted" style="font-size: 4rem;"></i>
+                        <h5 class="text-muted mt-3">No tienes cursos inscritos</h5>
+                        <p class="text-muted">Cuando te inscribas a cursos, aparecerán aquí.</p>
+                        <a href="/candidato/capacitaciones" class="btn btn-primary-custom">
+                            <i class="bi bi-plus-circle me-2"></i>Ver Cursos
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    document.getElementById('btnLogoutSidebar').addEventListener('click', (e) => {
+        e.preventDefault();
+        localStorage.removeItem('usuario');
+        window.location.href = '/';
+    });
+
+    document.getElementById('cursos-tab').addEventListener('shown.bs.tab', function() {
+        console.log('Tab de cursos activada, cargando cursos...');
+        cargarCursosInscritos();
+    });
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        if (window.location.hash === '#cursos') {
+            const cursosTab = new bootstrap.Tab(document.getElementById('cursos-tab'));
+            cursosTab.show();
+        } else {
+            cargarPostulaciones();
+        }
+    });
+
+    function cargarCursosInscritos() {
+        const usuario = JSON.parse(localStorage.getItem('usuario'));
+        console.log('Usuario completo:', usuario);
+        if (!usuario) {
+            console.log('No hay usuario en localStorage');
+            return;
+        }
+
+        const candidatoId = usuario.idCandidato || usuario.id || usuario.idUsuario;
+        console.log('ID del candidato:', candidatoId);
+        
+        if (!candidatoId || candidatoId === 'undefined' || candidatoId === 'null') {
+            alert('Error: ID de candidato no válido: ' + candidatoId + '. Campos: ' + Object.keys(usuario).join(', '));
+            return;
+        }
+        
+        const url = `/api/v1/cursos/candidato/${candidatoId}`;
+        console.log('URL a llamar:', url);
+        
+        fetch(url)
+            .then(response => {
+                console.log('Response status:', response.status);
+                console.log('Response headers:', response.headers);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                return response.json();
+            })
+            .then(cursos => {
+                console.log('Cursos recibidos:', cursos);
+                const container = document.getElementById('listaCursos');
+                const sinCursos = document.getElementById('sinCursos');
+                
+                if (cursos.length === 0) {
+                    console.log('No hay cursos, mostrando mensaje');
+                    if (sinCursos) sinCursos.style.display = 'block';
+                } else {
+                    console.log('Mostrando', cursos.length, 'cursos');
+                    if (sinCursos) sinCursos.style.display = 'none';
+                    container.innerHTML = cursos.map(inscripcion => `
+                        <div class="glass-card p-4 mb-3">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <h5 class="fw-bold mb-1">${inscripcion.curso.nombre}</h5>
+                                    <p class="text-muted mb-2">
+                                        <i class="bi bi-building me-1"></i>${inscripcion.curso.proveedor} |
+                                        <i class="bi bi-clock me-1"></i>${inscripcion.curso.duracionHoras} horas
+                                    </p>
+                                    <div class="mb-2">
+                                        ${inscripcion.curso.habilidades ? 
+                                            inscripcion.curso.habilidades.split(',').map(h => 
+                                                `<span class="badge bg-light text-dark me-1">${h.trim()}</span>`
+                                            ).join('') : ''
+                                        }
+                                    </div>
+                                    <small class="text-muted">
+                                        <i class="bi bi-calendar me-1"></i>
+                                        Inscrito: ${new Date(inscripcion.fechaInscripcion).toLocaleDateString()}
+                                    </small>
+                                </div>
+                                <div class="col-md-4 text-end">
+                                    <div class="mb-2">
+                                        <span class="badge bg-success">
+                                            <i class="bi bi-check-circle me-1"></i>${inscripcion.estado}
+                                        </span>
+                                    </div>
+                                    <div class="fw-bold text-success mb-2">
+                                        S/. ${inscripcion.montoPagado.toFixed(2)}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            })
+            .catch(error => {
+                console.error('Error completo:', error);
+                console.error('Tipo de error:', typeof error);
+                console.error('Mensaje:', error.message);
+                
+                const container = document.getElementById('listaCursos');
+                container.innerHTML = `
+                    <div class="alert alert-danger" role="alert">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <strong>Error:</strong> ${error.message}<br>
+                        <small>Revisa la consola del navegador para más detalles.</small>
+                    </div>
+                `;
+            });
+    }
+
+    function cargarPostulaciones() {
+        const idUsuarioElement = document.getElementById('idUsuario');
+        let candidatoId = idUsuarioElement ? idUsuarioElement.value : null;
+        
+        if (!candidatoId) {
+            const usuario = JSON.parse(localStorage.getItem('usuario') || '{}');
+            candidatoId = usuario.idCandidato || usuario.id || usuario.idUsuario;
+        }
+        
+        if (!candidatoId) {
+            console.log('No se pudo obtener ID de usuario');
+            document.getElementById('sinPostulaciones').style.display = 'block';
+            return;
+        }
+        
+        const url = `/api/v1/candidato/${candidatoId}/postulaciones`;
+        
+        fetch(url)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                return response.json();
+            })
+            .then(postulaciones => {
+                const container = document.getElementById('listaPostulaciones');
+                const sinPostulaciones = document.getElementById('sinPostulaciones');
+                
+                if (postulaciones.length === 0) {
+                    if (sinPostulaciones) sinPostulaciones.style.display = 'block';
+                } else {
+                    if (sinPostulaciones) sinPostulaciones.style.display = 'none';
+                    container.innerHTML = postulaciones.map(postulacion => `
+                        <div class="glass-card p-4 mb-3">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <h5 class="fw-bold mb-1">${postulacion.oferta.titulo}</h5>
+                                    <p class="text-muted mb-2">
+                                        <i class="bi bi-building me-1"></i>${postulacion.oferta.empresa?.nombre || 'Empresa Confidencial'} |
+                                        <i class="bi bi-geo-alt me-1"></i>${postulacion.oferta.ubicacion}
+                                    </p>
+                                    <p class="text-muted small mb-2">${postulacion.oferta.descripcion?.substring(0, 100)}...</p>
+                                    <small class="text-muted">
+                                        <i class="bi bi-calendar me-1"></i>
+                                        Postulado: ${new Date(postulacion.fechaPostulacion).toLocaleDateString()}
+                                    </small>
+                                </div>
+                                <div class="col-md-4 text-end">
+                                    <div class="mb-2">
+                                        <span class="badge bg-primary">
+                                            <i class="bi bi-clock me-1"></i>${postulacion.estado}
+                                        </span>
+                                    </div>
+                                    <div class="fw-bold text-success mb-2">
+                                        ${postulacion.oferta.salario ? 'S/. ' + postulacion.oferta.salario : 'A tratar'}
+                                    </div>
+                                    <a href="/candidato/oferta/${postulacion.oferta.idOferta}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye me-1"></i>Ver Detalle
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                const container = document.getElementById('listaPostulaciones');
+                container.innerHTML = `
+                    <div class="alert alert-danger" role="alert">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <strong>Error:</strong> ${error.message}
+                    </div>
+                `;
+            });
+    }
+
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

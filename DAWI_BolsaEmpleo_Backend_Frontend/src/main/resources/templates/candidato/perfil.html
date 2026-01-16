@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Mi Perfil | JobMatch</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    <div th:replace="~{fragments/layout :: sidebar(activePage='perfil')}"></div>
+
+    <main class="main-content">
+
+        <h2 class="fw-bold mb-4">Mi Hoja de Vida</h2>
+
+
+        <div class="row g-4">
+
+            <div class="col-md-4">
+                <div class="glass-card p-4 text-center h-100">
+                    <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="avatar-profile mb-3">
+                    <h4 id="nombreDisplay" class="fw-bold">...</h4>
+                    <p class="text-muted small mb-4" id="emailDisplay">...</p>
+
+                    <hr class="opacity-25 my-4">
+
+                    <div class="text-start">
+                        <label class="small fw-bold text-muted">Teléfono</label>
+                        <p id="telDisplay" class="fw-500">Sin registrar</p>
+
+                        <label class="small fw-bold text-muted mt-3">Ciudad</label>
+                        <p id="cityDisplay" class="fw-500">Sin registrar</p>
+
+                        <label class="small fw-bold text-muted mt-3">Expectativa Salarial</label>
+                        <p class="text-success fw-bold">S/. <span id="salaryDisplay">0.00</span></p>
+                        <button class="btn btn-outline-primary btn-sm mt-3 w-100" data-bs-toggle="modal" data-bs-target="#modalEditarPerfil">
+                            <i class="bi bi-pencil-square"></i> Editar Datos
+                        </button>
+
+                        <a th:if="${candidato.idCandidato != null}" th:href="@{/api/v1/candidato/{id}/descargar-cv(id=${candidato.idCandidato})} "class="btn btn-outline-danger btn-sm mt-3 w-100">
+                            <i class="bi bi-file-earmark-pdf-fill"></i> Descargar mi CV
+                        </a>
+
+
+                        <div class="mt-3 text-start">
+                            <label class="small fw-bold text-muted">Sobre mí</label>
+                            <p id="bioDisplay" class="small text-muted fst-italic">Sin descripción...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="glass-card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="fw-bold mb-0">Mis Habilidades Técnicas 🛠️</h5>
+                        <button class="btn btn-sm btn-primary-custom w-auto px-3" data-bs-toggle="modal" data-bs-target="#modalSkill">
+                            <i class="bi bi-plus-lg"></i> Agregar
+                        </button>
+                    </div>
+
+                    <div id="skillsContainer" class="row g-3">
+                        <div class="text-center py-4 text-muted">Cargando habilidades...</div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-4 mt-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="fw-bold mb-0">Experiencia Laboral 💼</h5>
+                        <button class="btn btn-sm btn-primary-custom px-3" data-bs-toggle="modal" data-bs-target="#modalExperiencia">
+                            <i class="bi bi-plus-lg"></i> Agregar
+                        </button>
+                    </div>
+                    <div id="experienciaContainer" class="d-flex flex-column gap-3">
+                        <div class="text-center py-3 text-muted">Cargando experiencia...</div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-4 mt-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="fw-bold mb-0">Educación y Cursos 🎓</h5>
+                        <button class="btn btn-sm btn-primary-custom px-3" data-bs-toggle="modal" data-bs-target="#modalEducacion">
+                            <i class="bi bi-plus-lg"></i> Agregar
+                        </button>
+                    </div>
+                    <div id="educacionContainer" class="d-flex flex-column gap-3">
+                        <div class="text-center py-3 text-muted">Cargando educación...</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+</div>
+
+<div class="modal fade" id="modalSkill" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card border-0">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">Nueva Habilidad</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formSkill">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Habilidad</label>
+                        <select id="selectHabilidad" class="form-select form-control-glass">
+                            <option th:each="hab : ${habilidades}"
+                                    th:value="${hab.idHabilidad}"
+                                    th:text="${hab.nombre}">Java</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold">Nivel de dominio (1-5)</label>
+                        <input type="range" id="rangeNivel" class="form-range" min="1" max="5" step="1" value="1">
+                        <div class="d-flex justify-content-between small text-muted">
+                            <span>Básico</span>
+                            <span>Intermedio</span>
+                            <span>Avanzado</span>
+                            <span>Experto</span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary-custom">Guardar Habilidad</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="modalEditarPerfil" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card border-0">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">Editar mis datos</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formEditarPerfil">
+                    <div class="mb-3">
+                        <label class="small fw-bold">Teléfono</label>
+                        <input type="text" id="editTel" class="form-control form-control-glass">
+                    </div>
+                    <div class="mb-3">
+                        <label class="small fw-bold">Ciudad</label>
+                        <input type="text" id="editCity" class="form-control form-control-glass">
+                    </div>
+                    <div class="mb-3">
+                        <label class="small fw-bold">Expectativa Salarial</label>
+                        <input type="number" id="editSalary" class="form-control form-control-glass">
+                    </div>
+                    <div class="mb-3">
+                        <label class="small fw-bold">Perfil Profesional (Resumen)</label>
+                        <textarea id="editBio" rows="4" class="form-control form-control-glass"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary-custom">Guardar Cambios</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalExperiencia" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card border-0">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">Nueva Experiencia</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formExperiencia">
+                    <div class="mb-3">
+                        <label class="small fw-bold">Empresa</label>
+                        <input type="text" id="expEmpresa" class="form-control form-control-glass" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="small fw-bold">Puesto / Cargo</label>
+                        <input type="text" id="expPuesto" class="form-control form-control-glass" required>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="small fw-bold">Fecha Inicio</label>
+                            <input type="date" id="expInicio" class="form-control form-control-glass" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="small fw-bold">Fecha Fin</label>
+                            <input type="date" id="expFin" class="form-control form-control-glass">
+                        </div>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="checkTrabajoActual">
+                        <label class="form-check-label small" for="checkTrabajoActual">Trabajo aquí actualmente</label>
+                    </div>
+                    <div class="mb-3">
+                        <label class="small fw-bold">Descripción breve</label>
+                        <textarea id="expDesc" rows="3" class="form-control form-control-glass"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary-custom w-100">Guardar Experiencia</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalEducacion" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card border-0">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold">Nueva Educación</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formEducacion">
+                    <div class="mb-3">
+                        <label class="small fw-bold">Institución</label>
+                        <input type="text" id="eduInst" class="form-control form-control-glass" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="small fw-bold">Carrera / Curso</label>
+                        <input type="text" id="eduCarrera" class="form-control form-control-glass" required>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="small fw-bold">Nivel</label>
+                            <select id="eduTipo" class="form-select form-control-glass">
+                                <option value="Universitario">Universitario</option>
+                                <option value="Técnico">Técnico</option>
+                                <option value="Maestría">Maestría</option>
+                                <option value="Curso/Bootcamp">Curso/Bootcamp</option>
+                                <option value="Idioma">Idioma</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="small fw-bold">Estado</label>
+                            <select id="eduEstado" class="form-select form-control-glass">
+                                <option value="Culminado">Culminado</option>
+                                <option value="En Curso">En Curso</option>
+                                <option value="Trunco">Trunco</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <label class="small fw-bold">Fecha Inicio</label>
+                            <input type="date" id="eduInicio" class="form-control form-control-glass" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="small fw-bold">Fecha Fin</label>
+                            <input type="date" id="eduFin" class="form-control form-control-glass">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary-custom w-100">Guardar Educación</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/global.js}"></script>
+<script th:src="@{/js/candidato/perfil.js}"></script>  </body>
+
+</body>
+</html>

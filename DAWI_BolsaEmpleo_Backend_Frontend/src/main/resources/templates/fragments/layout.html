@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<aside th:fragment="sidebar(activePage)" class="sidebar">
+
+  <div class="sidebar-brand text-gradient">
+    <i class="bi bi-hexagon-fill"></i> JobMatch
+  </div>
+
+  <nav class="nav flex-column">
+
+    <a th:href="@{/candidato/dashboard}"
+       class="nav-link-custom"
+       th:classappend="${activePage == 'dashboard' ? 'active' : ''}">
+      <i class="bi bi-grid-1x2-fill"></i> Dashboard
+    </a>
+
+    <a th:href="@{/candidato/perfil}"
+       class="nav-link-custom"
+       th:classappend="${activePage == 'perfil' ? 'active' : ''}">
+      <i class="bi bi-person-badge"></i> Mi Perfil
+    </a>
+
+    <a th:href="@{/candidato/buscar-ofertas}"
+       class="nav-link-custom"
+       th:classappend="${activePage == 'busqueda' ? 'active' : ''}">
+      <i class="bi bi-search"></i> Buscar Ofertas
+    </a>
+
+    <a th:href="@{/candidato/postulaciones}" class="nav-link-custom"
+       th:classappend="${activePage == 'postulaciones' ? 'active' : ''}">
+      <i class="bi bi-file-earmark-check"></i> Mis Postulaciones
+    </a>
+
+    <a th:href="@{/candidato/capacitaciones}" class="nav-link-custom"
+       th:classappend="${activePage == 'capacitaciones' ? 'active' : ''}">
+      <i class="bi bi-mortarboard"></i> Capacitaciones
+    </a>
+
+  </nav>
+
+  <div class="mt-auto">
+    <a href="#" id="btnLogoutSidebar" class="nav-link-custom text-danger">
+      <i class="bi bi-box-arrow-left"></i> Cerrar Sesión
+    </a>
+  </div>
+
+
+</aside>
+
+
+
+<aside th:fragment="sidebarEmpresa(activePage)" class="sidebar">
+
+  <div class="sidebar-brand text-success">
+    <i class="bi bi-hexagon-fill"></i> JobMatch
+
+  </div>
+
+  <nav class="nav flex-column">
+
+    <a th:href="@{/empresa/dashboard}"
+       class="nav-link-custom"
+       th:classappend="${activePage == 'dashboard' ? 'active' : ''}">
+      <i class="bi bi-grid-1x2-fill"></i> Dashboard
+    </a>
+
+    <a href="#"
+       class="nav-link-custom"
+       th:classappend="${activePage == 'perfil' ? 'active' : ''}">
+      <i class="bi bi-building-gear"></i> Perfil Empresa
+    </a>
+
+    <a th:href="@{/empresa/publicar}"
+       class="nav-link-custom"
+       th:classappend="${activePage == 'publicar' ? 'active' : ''}">
+      <i class="bi bi-plus-circle-dotted"></i> Publicar Oferta
+    </a>
+
+    <a th:href="@{/empresa/mis-ofertas}"
+       class="nav-link-custom"
+       th:classappend="${activePage == 'mis-ofertas' ? 'active' : ''}">
+      <i class="bi bi-briefcase"></i> Mis Ofertas
+    </a>
+
+    <a th:href="@{/empresa/postulaciones}"
+       class="nav-link-custom"
+       th:classappend="${activePage == 'postulaciones' ? 'active' : ''}">
+      <i class="bi bi-people"></i> Postulaciones
+    </a>
+
+
+  </nav>
+
+  <div class="mt-auto">
+    <a href="#" id="btnLogoutEmpresa" class="nav-link-custom text-danger">
+      <i class="bi bi-box-arrow-left"></i> Cerrar Sesión
+    </a>
+  </div>
+</aside>
+
+
+
+
+
+</body>
+</html>
